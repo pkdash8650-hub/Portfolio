@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Priyadarsini Dash | Atomic Scholar Portfolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        
+        :root {
+            --atomic-blue: #00d4ff;
+            --nuclear-green: #39ff14;
+            --plasma-purple: #bf00ff;
+            --dark-matter: #0a0a0a;
+            --graphite: #1a1a1a;
+            --silver: #c0c0c0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-matter);
+            color: #fff;
+            overflow-x: hidden;
+            cursor: none;
+        }
+        
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        .cursor-dot {
+            width: 5px;
+            height: 5px;
+            background: var(--atomic-blue);
+        }
+        
+        .cursor-outline {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--atomic-blue);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+        
+        .cursor-outline.hover {
+            width: 50px;
+            height: 50px;
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--nuclear-green);
+        }
+        
+        /* Particle Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: rgba(10, 10, 10, 0.8) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--atomic-blue) !important;
+            letter-spacing: -1px;
+        }
+        
+        .navbar-brand span {
+            color: var(--nuclear-green);
+        }
+        
+        .nav-link {
+            color: var(--silver) !important;
+            font-weight: 500;
+            margin: 0 1rem;
+            position: relative;
+            transition: color 0.3s;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--atomic-blue), var(--nuclear-green));
+            transition: width 0.3s;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .nav-link:hover {
+            color: var(--atomic-blue) !important;
+        }
+        
+        /* Theme Toggle */
+        .theme-toggle {
+            background: transparent;
+            border: 2px solid var(--atomic-blue);
+            color: var(--atomic-blue);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--atomic-blue);
+            color: var(--dark-matter);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding-top: 80px;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--atomic-blue);
+            border-radius: 50px;
+            font-size: 0.875rem;
+            color: var(--atomic-blue);
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(0, 212, 255, 0); }
+        }
+        
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff 0%, var(--atomic-blue) 50%, var(--nuclear-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--silver);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+        
+        .hero-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--plasma-purple);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-atomic {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--atomic-blue), var(--plasma-purple));
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .btn-atomic::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-atomic:hover::before {
+            left: 100%;
+        }
+        
+        .btn-atomic:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+        
+        .btn-outline {
+            padding: 1rem 2rem;
+            background: transparent;
+            border: 2px solid var(--atomic-blue);
+            color: var(--atomic-blue);
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline:hover {
+            background: var(--atomic-blue);
+            color: var(--dark-matter);
+        }
+        
+        /* Floating Elements */
+        .floating-elements {
+            position: absolute;
+            right: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 400px;
+            height: 400px;
+        }
+        
+        .atom-orbit {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(0, 212, 255, 0.2);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+        
+        .atom-orbit:nth-child(2) {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            border-color: rgba(57, 255, 20, 0.2);
+            animation-direction: reverse;
+            animation-duration: 15s;
+        }
+        
+        .atom-orbit:nth-child(3) {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            border-color: rgba(191, 0, 255, 0.2);
+            animation-duration: 10s;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .electron {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: var(--atomic-blue);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--atomic-blue);
+        }
+        
+        .atom-orbit:nth-child(1) .electron { top: -7px; left: 50%; }
+        .atom-orbit:nth-child(2) .electron { top: 50%; right: -7px; background: var(--nuclear-green); box-shadow: 0 0 20px var(--nuclear-green); }
+        .atom-orbit:nth-child(3) .electron { bottom: -7px; left: 50%; background: var(--plasma-purple); box-shadow: 0 0 20px var(--plasma-purple); }
+        
+        /* Section Styling */
+        section {
+            padding: 100px 0;
+            position: relative;
+        }
+        
+        .section-header {
+            margin-bottom: 4rem;
+        }
+        
+        .section-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--atomic-blue);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--atomic-blue);
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        /* Periodic Table Skills */
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .element-card {
+            aspect-ratio: 1;
+            background: var(--graphite);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .element-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(0, 212, 255, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .element-card:hover::before {
+            opacity: 1;
+        }
+        
+        .element-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            border-color: var(--atomic-blue);
+            box-shadow: 0 10px 40px rgba(0, 212, 255, 0.2);
+        }
+        
+        .element-number {
+            font-size: 0.75rem;
+            color: var(--silver);
+        }
+        
+        .element-symbol {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--atomic-blue);
+        }
+        
+        .element-name {
+            font-size: 0.7rem;
+            color: var(--silver);
+            text-transform: uppercase;
+        }
+        
+        .element-card.physics { border-color: rgba(0, 212, 255, 0.5); }
+        .element-card.chemistry { border-color: rgba(57, 255, 20, 0.5); }
+        .element-card.biology { border-color: rgba(191, 0, 255, 0.5); }
+        .element-card.math { border-color: rgba(255, 193, 7, 0.5); }
+        
+        /* Research Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 3rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--atomic-blue), var(--nuclear-green));
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: var(--graphite);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -3.4rem;
+            top: 2.5rem;
+            width: 15px;
+            height: 15px;
+            background: var(--atomic-blue);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--atomic-blue);
+        }
+        
+        .timeline-item:hover {
+            border-color: var(--atomic-blue);
+            transform: translateX(10px);
+            box-shadow: -10px 0 30px rgba(0, 212, 255, 0.1);
+        }
+        
+        .timeline-date {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--atomic-blue);
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .timeline-org {
+            color: var(--nuclear-green);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .service-card {
+            background: var(--graphite);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .service-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .service-card:hover::after {
+            opacity: 1;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--atomic-blue);
+        }
+        
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--atomic-blue), var(--plasma-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .service-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .service-desc {
+            color: var(--silver);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        /* Contact Form */
+        .contact-wrapper {
+            background: var(--graphite);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 20px;
+            padding: 3rem;
+        }
+        
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            color: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: var(--atomic-blue);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            color: #fff;
+        }
+        
+        .form-label {
+            color: var(--silver);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 3rem 0;
+            text-align: center;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--atomic-blue);
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        
+        .social-links a:hover {
+            background: var(--atomic-blue);
+            border-color: var(--atomic-blue);
+            color: var(--dark-matter);
+            transform: translateY(-5px);
+        }
+        
+        /* Light Mode Overrides */
+        [data-bs-theme="light"] {
+            --dark-matter: #f5f5f5;
+            --graphite: #ffffff;
+        }
+        
+        [data-bs-theme="light"] body {
+            color: #1a1a1a;
+        }
+        
+        [data-bs-theme="light"] .nav-link {
+            color: #333 !important;
+        }
+        
+        [data-bs-theme="light"] .hero-subtitle,
+        [data-bs-theme="light"] .service-desc {
+            color: #666;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .floating-elements {
+                display: none;
+            }
+            
+            .periodic-table {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .timeline {
+                padding-left: 2rem;
+            }
+            
+            .timeline-item::before {
+                left: -2.4rem;
+            }
+        }
+        
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+    
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                PD<span>.</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#research">Research</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-atom"></i> <span id="theme-text">Dark Matter</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7 hero-content">
+                    <div class="hero-badge">
+                        <i class="fas fa-radiation"></i> NISER Research Intern '23
+                    </div>
+                    <h1>Priyadarsini<br>Dash</h1>
+                    <p class="hero-subtitle">
+                        BSc B.Ed Student | Research Intern | Freelance Educator<br>
+                        Bridging scientific research with transformative education
+                    </p>
+                    <div class="hero-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Krupasindhu Vihar, Jatni, Khordha, Odisha - 752050</span>
+                    </div>
+                    <div class="cta-buttons">
+                        <a href="#contact" class="btn-atomic">Initiate Collaboration</a>
+                        <a href="mailto:pkdash8650@gmail.com" class="btn-outline">
+                            <i class="fas fa-envelope"></i> pkdash8650@gmail.com
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="floating-elements">
+                        <div class="atom-orbit"><div class="electron"></div></div>
+                        <div class="atom-orbit"><div class="electron"></div></div>
+                        <div class="atom-orbit"><div class="electron"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Skills Section -->
+    <section id="about" class="reveal">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="section-tag">Atomic Structure</span>
+                <h2 class="section-title">Core Competencies</h2>
+                <p class="text-muted">My knowledge broken down into elemental components</p>
+            </div>
+            
+            <div class="periodic-table">
+                <div class="element-card physics" onclick="showElementDetail('Physics')">
+                    <span class="element-number">01</span>
+                    <span class="element-symbol">Ph</span>
+                    <span class="element-name">Physics</span>
+                </div>
+                <div class="element-card chemistry" onclick="showElementDetail('Chemistry')">
+                    <span class="element-number">02</span>
+                    <span class="element-symbol">Ch</span>
+                    <span class="element-name">Chemistry</span>
+                </div>
+                <div class="element-card biology" onclick="showElementDetail('Biology')">
+                    <span class="element-number">03</span>
+                    <span class="element-symbol">Bi</span>
+                    <span class="element-name">Biology</span>
+                </div>
+                <div class="element-card math" onclick="showElementDetail('Mathematics')">
+                    <span class="element-number">04</span>
+                    <span class="element-symbol">Ma</span>
+                    <span class="element-name">Mathematics</span>
+                </div>
+                <div class="element-card" style="border-color: rgba(255, 99, 71, 0.5);" onclick="showElementDetail('Pedagogy')">
+                    <span class="element-number">05</span>
+                    <span class="element-symbol">Pe</span>
+                    <span class="element-name">Pedagogy</span>
+                </div>
+                <div class="element-card" style="border-color: rgba(147, 112, 219, 0.5);" onclick="showElementDetail('Research')">
+                    <span class="element-number">06</span>
+                    <span class="element-symbol">Re</span>
+                    <span class="element-name">Research</span>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <p class="text-muted mb-3">Languages: English, Hindi, Odia | Tools: MS Office, Google Workspace</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Timeline -->
+    <section id="research" class="reveal" style="background: rgba(0,0,0,0.3);">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="section-tag">Laboratory Log</span>
+                <h2 class="section-title">Research Experience</h2>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <span class="timeline-date">2023 • 15 Days</span>
+                            <h3 class="timeline-title">Research Intern</h3>
+                            <div class="timeline-org">
+                                <i class="fas fa-university"></i> NISER Bhubaneswar (Dept. of Atomic Energy, Govt. of India)
+                            </div>
+                            <ul class="list-unstyled text-muted">
+                                <li><i class="fas fa-check-circle text-success me-2"></i>Selected for competitive internship at premier research institute</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i>Trained in research methodology, lab practices, and scientific documentation</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i>Developed critical analysis and collaborative research skills</li>
+                                <li><i class="fas fa-check-circle text-success me-2"></i>Worked alongside faculty and research scholars in rigorous academic environment</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <span class="timeline-date">2024 – Present</span>
+                            <h3 class="timeline-title">BSc B.Ed (Integrated)</h3>
+                            <div class="timeline-org">
+                                <i class="fas fa-graduation-cap"></i> Dr. B.R. Ambedkar University, Odisha
+                            </div>
+                            <p class="text-muted">Dual-degree program combining deep science knowledge with teaching methodology. Building foundation in Physics, Chemistry, Biology, and Mathematics alongside educational psychology and pedagogy.</p>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <span class="timeline-date">2022 – 2024</span>
+                            <h3 class="timeline-title">Intermediate (10+2) – Science</h3>
+                            <div class="timeline-org">
+                                <i class="fas fa-school"></i> Prananath College, Khordha | Marks: 68%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="reveal">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="section-tag">Service Modules</span>
+                <h2 class="section-title">Freelance Services</h2>
+            </div>
+            
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 class="service-title">Quantum Tutoring</h3>
+                    <p class="service-desc">Science & Mathematics for Classes 6-12. Competitive exam preparation with B.Ed pedagogy expertise. Student-friendly explanations that make complex concepts click.</p>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon" style="background: linear-gradient(135deg, var(--nuclear-green), var(--atomic-blue));">
+                        <i class="fas fa-pen-nib"></i>
+                    </div>
+                    <h3 class="service-title">Science Communication</h3>
+                    <p class="service-desc">Educational articles, study notes, and research-backed content. Clear, well-researched writing that follows scientific conventions learned at NISER.</p>
+                </div>
+                
+                <div class="service-card">
+                    <div class="service-icon" style="background: linear-gradient(135deg, var(--plasma-purple), var(--nuclear-green));">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3 class="service-title">Research Support</h3>
+                    <p class="service-desc">Data entry, literature review, documentation, and admin support. Proficient in MS Office and Google Workspace with attention to detail.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="reveal">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="section-tag">Communication Protocol</span>
+                <h2 class="section-title">Establish Connection</h2>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="contact-wrapper">
+                        <form id="contactForm" onsubmit="handleSubmit(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Your Designation</label>
+                                    <input type="text" class="form-control" name="name" required placeholder="Enter your name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Communication Channel (Email)</label>
+                                    <input type="email" class="form-control" name="email" required placeholder="your@email.com">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Mission Objective (Subject)</label>
+                                <input type="text" class="form-control" name="subject" required placeholder="How can I help you?">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label">Transmission Data (Message)</label>
+                                <textarea class="form-control" name="message" rows="5" required placeholder="Describe your project or inquiry..."></textarea>
+                            </div>
+                            <div class="text-center">
+                                <button type="submit" class="btn-atomic w-100">
+                                    <i class="fas fa-paper-plane me-2"></i>Transmit Message
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Direct Contact Info -->
+                        <div class="mt-4 pt-4 border-top border-secondary text-center">
+                            <p class="text-muted mb-2">Direct Communication Lines</p>
+                            <div class="d-flex justify-content-center gap-4 flex-wrap">
+                                <a href="mailto:pkdash8650@gmail.com" class="text-decoration-none" style="color: var(--atomic-blue);">
+                                    <i class="fas fa-envelope me-2"></i>pkdash8650@gmail.com
+                                </a>
+                                <a href="tel:+919438650943" class="text-decoration-none" style="color: var(--nuclear-green);">
+                                    <i class="fas fa-phone me-2"></i>+91 94386 50943
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="social-links">
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                <a href="mailto:pkdash8650@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p class="text-muted mb-2">Designed with atomic precision by Priyadarsini Dash</p>
+            <p class="text-muted small">© 2024 | NISER Research Intern | BSc B.Ed Student</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Particle Network Animation
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+        const particleCount = 100;
+        const connectionDistance = 150;
+        
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0, 212, 255, 0.5)';
+                ctx.fill();
+            }
+        }
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        function animateParticles() {
+            ctx.clearRect(0, 0, width, height);
+            
+            particles.forEach((particle, i) => {
+                particle.update();
+                particle.draw();
+                
+                // Connect particles
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[j].x - particle.x;
+                    const dy = particles[j].y - particle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.moveTo(particle.x, particle.y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(0, 212, 255, ${0.2 * (1 - distance / connectionDistance)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            });
+            
+            requestAnimationFrame(animateParticles);
+        }
+        
+        window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+        });
+        
+        resize();
+        initParticles();
+        animateParticles();
+        
+        // Custom Cursor
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: 'forwards' });
+        });
+        
+        // Hover effect for cursor
+        document.querySelectorAll('a, button, .element-card, .service-card, .timeline-item').forEach(el => {
+            el.addEventListener('mouseenter', () => cursorOutline.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover'));
+        });
+        
+        // Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeText = document.getElementById('theme-text');
+            const currentTheme = html.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-bs-theme', newTheme);
+            themeText.textContent = newTheme === 'dark' ? 'Dark Matter' : 'Light Energy';
+        }
+        
+        // Scroll Reveal Animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+        
+        // Element Detail Modal (simplified as alert for now)
+        function showElementDetail(element) {
+            const details = {
+                'Physics': 'Mechanics, Electromagnetism, Thermodynamics, Quantum Physics',
+                'Chemistry': 'Organic, Inorganic, Physical Chemistry, Biochemistry',
+                'Biology': 'Cell Biology, Genetics, Ecology, Human Physiology',
+                'Mathematics': 'Calculus, Algebra, Statistics, Geometry',
+                'Pedagogy': 'Educational Psychology, Teaching Methods, Curriculum Design',
+                'Research': 'Scientific Method, Data Analysis, Lab Techniques, Documentation'
+            };
+            alert(`${element}: ${details[element]}`);
+        }
+        
+        // Form Handling with SQLite Backend Integration
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            
+            // Show loading state
+            const btn = form.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Transmitting...';
+            btn.disabled = true;
+            
+            try {
+                // Send to backend API (we'll create this next)
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    btn.innerHTML = '<i class="fas fa-check me-2"></i>Transmission Complete!';
+                    btn.style.background = 'linear-gradient(135deg, #39ff14, #00d4ff)';
+                    form.reset();
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.style.background = '';
+                        btn.disabled = false;
+                    }, 3000);
+                } else {
+                    throw new Error('Transmission failed');
+                }
+            } catch (error) {
+                btn.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Error - Try Direct Email';
+                btn.style.background = 'linear-gradient(135deg, #ff4444, #ff8844)';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>
